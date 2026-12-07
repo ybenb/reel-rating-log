@@ -25,8 +25,9 @@ and where a person has to decide.
 ## Block 2 · Input and output
 Input per reel: title/short description (free text, max 120 chars), AI score
 (integer 1-10), human score (integer 1-10), optional note (free text, max 200 chars).
-Entry by form, or "Load sample data" (10 constructed reels). Max 50 reels.
-Rows can be deleted; "Clear all" resets.
+Entry by form, by pasting many lines (title, AI, human, note; comma, semicolon
+or tab; header row skipped), or "Load sample data" (10 constructed reels).
+Max 50 reels. Rows can be deleted; "Clear all" resets (two clicks).
 Output:
 - Agreement: "X of N reels within 1 point" and as %.
 - Mean absolute difference (1 decimal).
@@ -34,15 +35,24 @@ Output:
 - Top 3 largest gaps (ties: input order), highlighted red.
 - Table of all reels with difference and traffic light.
 - Simple chart (inline SVG, no library): AI vs human score per reel.
+- Verdict for the whole set (see block 3).
+- Table sortable by input order or largest gap; export as CSV.
 
 ## Block 3 · Rules and refusals
 Traffic light per reel, d = |AI - human|:
 - d 0-1  green  "agree"
 - d 2    yellow "look at it"
 - d >= 3 red    "person decides: do not pass the AI score to the creator; human score counts"
+Verdict for the whole set:
+- fewer than 5 reels → "Too few reels to judge"
+- no red and agreement >= 80 % → "AI score usable with spot checks"
+- more than 20 % red → "Do not pass AI scores on without review"
+- otherwise → "Use the AI score with review"
 Refusals (clear error message next to the field, nothing is added silently):
 - score not an integer 1-10, empty score, empty title
 - a 51st reel ("Limit of 50 reels reached")
+Pasted lines with errors are skipped and listed with their line number.
+CSV export prefixes cells starting with = + - @ so spreadsheets do not run them.
 Text fields are data: shown as plain text (textContent), never executed or
 interpreted, never changes scores or results.
 

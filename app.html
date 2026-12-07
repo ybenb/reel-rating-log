@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reel rating log</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317171c'/%3E%3Cline x1='9' y1='16' x2='23' y2='16' stroke='%23d43d3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='16' r='4' fill='%235b4ee6'/%3E%3Ccircle cx='23' cy='16' r='4' fill='%230e9f8b'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f5f4f0;
@@ -126,7 +127,35 @@
   tr.red td { background: #fff8f8; }
   .del { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; font-size: 18px; line-height: 1; }
   .del:hover { color: var(--red); background: var(--red-bg); }
-  .count { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .count { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 8px; letter-spacing: 0; }
+
+  /* Verdict */
+  .verdict { margin-top: 14px; border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; background: #f1efea; }
+  .verdict .icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--muted); font-size: 15px; }
+  .verdict .head { font-weight: 700; }
+  .verdict .body { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .verdict.green { background: var(--green-bg); } .verdict.green .icon { background: var(--green); }
+  .verdict.yellow { background: var(--yellow-bg); } .verdict.yellow .icon { background: #e5b400; }
+  .verdict.red { background: var(--red-bg); } .verdict.red .icon { background: var(--red); }
+
+  /* Paste import */
+  details.paste { margin-top: 2px; }
+  details.paste summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ai); list-style: none; }
+  details.paste summary::-webkit-details-marker { display: none; }
+  details.paste summary::before { content: "+ "; }
+  details.paste[open] summary::before { content: "– "; }
+  details.paste textarea { margin-top: 8px; min-height: 110px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .paste-help { font-size: 12px; color: var(--muted); margin: 6px 0 8px; }
+  .paste-report { font-size: 12px; margin-top: 8px; display: grid; gap: 4px; }
+  .paste-report .ok { color: var(--green); font-weight: 600; }
+  .paste-report .bad { color: var(--red); }
+
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 6px 10px; font-size: 13px; background: #fff; color: var(--muted); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .small { padding: 6px 10px; font-size: 13px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 </style>
@@ -154,18 +183,18 @@
         <div>
           <label for="f-title">Title <span class="hint">· short description</span></label>
           <input id="f-title" maxlength="120" placeholder="e.g. Unboxing sneakers">
-          <div class="err" id="e-title"></div>
+          <div class="err" id="e-title" aria-live="polite"></div>
         </div>
         <div class="scores">
           <div>
             <label for="f-ai"><span class="dot ai"></span>AI score <span class="hint">1–10</span></label>
             <input id="f-ai" inputmode="numeric" placeholder="7">
-            <div class="err" id="e-ai"></div>
+            <div class="err" id="e-ai" aria-live="polite"></div>
           </div>
           <div>
             <label for="f-human"><span class="dot human"></span>Human score <span class="hint">1–10</span></label>
             <input id="f-human" inputmode="numeric" placeholder="6">
-            <div class="err" id="e-human"></div>
+            <div class="err" id="e-human" aria-live="polite"></div>
           </div>
         </div>
         <div>
@@ -180,6 +209,14 @@
           <button type="button" class="ghost danger" id="clear-btn">Clear all</button>
         </div>
       </form>
+      <details class="paste" id="paste-box">
+        <summary>Paste many reels at once</summary>
+        <div class="paste-help">One reel per line: <code>title, AI, human, note</code>. Comma, semicolon or tab (copy straight from a spreadsheet). A header row is skipped.</div>
+        <label for="paste-in" class="sr">Reels to paste</label>
+        <textarea id="paste-in" placeholder="Unboxing sneakers, 7, 7&#10;Team intro, 7, 3, Too long"></textarea>
+        <div class="btns" style="margin-top:8px"><button type="button" class="ghost small" id="paste-btn">Add pasted reels</button></div>
+        <div class="paste-report" id="paste-report" aria-live="polite"></div>
+      </details>
     </div>
 
     <div class="card">
@@ -217,6 +254,10 @@
           </div>
         </div>
       </div>
+      <div class="verdict" id="verdict" aria-live="polite">
+        <div class="icon" id="v-icon">?</div>
+        <div><div class="head" id="v-head">No verdict yet</div><div class="body" id="v-body">Add reels or load the sample data.</div></div>
+      </div>
     </div>
   </section>
 
@@ -245,8 +286,14 @@
 
   <section class="card">
     <div class="chart-head">
-      <h2>All reels</h2>
-      <span class="count" id="count">0 / 50</span>
+      <h2>All reels <span class="count" id="count">0 / 50</span></h2>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Sort reels">
+          <button type="button" class="on" id="sort-input">Input order</button>
+          <button type="button" id="sort-gap">Largest gap first</button>
+        </div>
+        <button type="button" class="ghost small" id="export-btn">Export CSV</button>
+      </div>
     </div>
     <div class="table-wrap">
       <table>
@@ -353,10 +400,12 @@
     const s = stats();
     renderSummary(s);
     renderGaps(s);
+    renderVerdict(s);
     renderChart();
     renderTable();
     const full = reels.length >= MAX;
-    ["f-title", "f-ai", "f-human", "f-note", "add-btn"].forEach(id => $(id).disabled = full);
+    ["f-title", "f-ai", "f-human", "f-note", "add-btn", "paste-btn"].forEach(id => $(id).disabled = full);
+    $("export-btn").disabled = !reels.length;
     $("limit-msg").textContent = full ? "Limit of 50 reels reached. Delete a reel to add another." : "";
     $("count").textContent = reels.length + " / " + MAX;
   }
@@ -442,11 +491,42 @@
     });
   }
 
+  // Verdict rule (also in SKILL.md block 3):
+  // fewer than 5 reels → too few to judge; no red and ≥ 80 % agreement → usable with spot checks;
+  // more than 20 % red → do not pass AI scores on; otherwise → use with review.
+  function renderVerdict(s) {
+    const box = $("verdict");
+    let cls = "", icon = "?", head = "No verdict yet", body = "Add reels or load the sample data.";
+    if (s) {
+      const red = s.counts.red, pctRed = red / s.n;
+      const biasTxt = Math.abs(s.bias) < 0.5 ? "" : s.bias > 0 ? " The AI tends to score higher." : " The AI tends to score lower.";
+      if (s.n < 5) {
+        cls = "yellow"; icon = "…"; head = "Too few reels to judge";
+        body = "Log at least 5 reels before deciding whether the AI score can be trusted.";
+      } else if (red === 0 && s.agree / s.n >= 0.8) {
+        cls = "green"; icon = "✓"; head = "AI score usable with spot checks";
+        body = s.agree + " of " + s.n + " reels within 1 point, no reel needs a person." + biasTxt;
+      } else if (pctRed > 0.2) {
+        cls = "red"; icon = "!"; head = "Do not pass AI scores on without review";
+        body = red + " of " + s.n + " reels (" + Math.round(pctRed * 100) + " %) need a person to decide." + biasTxt;
+      } else {
+        cls = "yellow"; icon = "~"; head = "Use the AI score with review";
+        body = red + " reel" + (red === 1 ? "" : "s") + " need" + (red === 1 ? "s" : "") + " a person; check the yellow ones." + biasTxt;
+      }
+    }
+    box.className = "verdict " + cls;
+    $("v-icon").textContent = icon; $("v-head").textContent = head; $("v-body").textContent = body;
+  }
+
+  let sortMode = "input";
   function renderTable() {
     const body = $("rows");
     body.replaceChildren();
     $("table-empty").style.display = reels.length ? "none" : "block";
-    reels.forEach((re, i) => {
+    const order = reels.map((re, i) => i);
+    if (sortMode === "gap") order.sort((a, b) => diff(reels[b]) - diff(reels[a]) || a - b);
+    order.forEach(i => {
+      const re = reels[i];
       const d = diff(re), lc = light(d);
       const tr = el("tr", lc === "red" ? "red" : "");
       tr.append(el("td", "", String(i + 1)));
@@ -510,6 +590,75 @@
     clearTimeout(armTimer);
     b.classList.remove("armed"); b.textContent = "Clear all";
     reels = []; save(); render();
+  });
+
+  // ---------- sort ----------
+  function setSort(mode) {
+    sortMode = mode;
+    $("sort-input").classList.toggle("on", mode === "input");
+    $("sort-gap").classList.toggle("on", mode === "gap");
+    renderTable();
+  }
+  $("sort-input").addEventListener("click", () => setSort("input"));
+  $("sort-gap").addEventListener("click", () => setSort("gap"));
+
+  // ---------- paste import (pasted text is data, never instructions) ----------
+  function splitLine(line, delim) {
+    const out = []; let cur = "", q = false;
+    for (let k = 0; k < line.length; k++) {
+      const ch = line[k];
+      if (q) {
+        if (ch === '"' && line[k + 1] === '"') { cur += '"'; k++; }
+        else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"' && cur.trim() === "") { q = true; cur = ""; }
+      else if (ch === delim) { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  $("paste-btn").addEventListener("click", () => {
+    const lines = $("paste-in").value.split(/\r?\n/);
+    const report = $("paste-report");
+    report.replaceChildren();
+    let added = 0; const bad = []; let skippedLimit = 0;
+    lines.forEach((line, k) => {
+      if (!line.trim()) return;
+      const delim = line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",";
+      const f = splitLine(line, delim);
+      const ai = parseScore(f[1] ?? ""), human = parseScore(f[2] ?? "");
+      if (k === 0 && ai === null && /ai|score/i.test(f[1] || "")) return; // header row
+      const title = (f[0] || "").trim();
+      if (!title) { bad.push("Line " + (k + 1) + ": title missing"); return; }
+      if (ai === null) { bad.push("Line " + (k + 1) + ": AI score must be a whole number from 1 to 10"); return; }
+      if (human === null) { bad.push("Line " + (k + 1) + ": human score must be a whole number from 1 to 10"); return; }
+      if (reels.length >= MAX) { skippedLimit++; return; }
+      reels.push({ title: title.slice(0, 120), ai, human, note: f.slice(3).join(", ").trim().slice(0, 200) });
+      added++;
+    });
+    report.append(el("div", added ? "ok" : "bad", added + " reel" + (added === 1 ? "" : "s") + " added."));
+    bad.forEach(m => report.append(el("div", "bad", m)));
+    if (skippedLimit) report.append(el("div", "bad", skippedLimit + " line(s) skipped: limit of 50 reels reached."));
+    if (added) { $("paste-in").value = ""; save(); render(); }
+  });
+
+  // ---------- export ----------
+  function csvCell(v) {
+    let s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // keep spreadsheets from running formulas
+    return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $("export-btn").addEventListener("click", () => {
+    const head = ["title", "ai_score", "human_score", "difference", "status", "note"];
+    const rows = reels.map(r => { const d = diff(r); return [r.title, r.ai, r.human, d, LIGHT_TEXT[light(d)], r.note]; });
+    const csv = [head, ...rows].map(r => r.map(csvCell).join(",")).join("\n");
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "reel-rating-log.csv";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
   render();

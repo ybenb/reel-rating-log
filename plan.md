@@ -25,3 +25,10 @@ Top 3 = sort by d desc, ties by input order, only d ≥ 2.
 
 ## Safety
 All text inserted with textContent. Integers 1–10 only. Data kept in memory (optionally localStorage, same browser).
+
+## Change 1 (2026-12-07, requested by the group)
+- Verdict box under the summary (rule in SKILL.md block 3).
+- "Paste many reels at once": bulk entry from CSV/spreadsheet, per-line error report.
+- Table: sort by input order / largest gap; Export CSV (formula-safe).
+- Favicon, live regions for errors (screen readers).
+Four states: verdict empty / normal / – / "too few reels"; paste empty / ok / line errors / limit reached.
