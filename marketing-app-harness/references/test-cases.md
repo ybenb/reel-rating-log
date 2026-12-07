@@ -71,3 +71,11 @@ Expected: Beta (gap 7) first; "Input order" restores Alpha first. Row numbers st
 ## Case 11 · Export
 Input: sample data, "Export CSV".
 Expected: file reel-rating-log.csv with header + 10 rows; a title starting with "=" is exported as "'=…".
+
+## Case 12 · Edit
+Input: reel "Edit me" 5/9, click ✎, change human score to 6, save.
+Expected: form shows the reel and "Save changes"; after saving the row shows 5/6, still one row, form back to "Add reel".
+
+## Case 13 · Delete and undo
+Input: two reels, delete the first, click "Undo" in the message.
+Expected: after delete one row remains; after undo the reel is back in its old place.

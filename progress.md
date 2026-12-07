@@ -4,5 +4,6 @@
 - [x] Stage 2 Plan: plan.md confirmed by the group (2026-12-07)
 - [x] Stage 3 Build: app.html, all data areas with empty / normal / invalid / extreme state
 - [x] Change 1: verdict, paste import, sort, CSV export (cases 1–10 pass in headless Chrome, case 11 manual)
-- [ ] Stage 4 Check: model check, code check, human check → check-log.md
+- [x] Change 2: edit, undo delete, mobile layout, print view, tests in tests/ (2026-12-07)
+- [~] Stage 4 Check: model + code check done (23/23, PASS); human check open; case 11 by hand
 - [ ] Stage 5 Release: release-card.md

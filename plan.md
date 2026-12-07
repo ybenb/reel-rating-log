@@ -32,3 +32,9 @@ All text inserted with textContent. Integers 1–10 only. Data kept in memory (o
 - Table: sort by input order / largest gap; Export CSV (formula-safe).
 - Favicon, live regions for errors (screen readers).
 Four states: verdict empty / normal / – / "too few reels"; paste empty / ok / line errors / limit reached.
+
+## Change 2 (2026-12-07, requested by the group)
+- Edit a reel (✎ in the table, "Save changes" / "Cancel editing", Esc cancels).
+- Delete shows a message with "Undo" (6 s).
+- Phone layout (≤ 560 px), print view without form and buttons.
+- Tests saved in tests/ (run with `sh tests/run.sh`).

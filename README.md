@@ -11,7 +11,9 @@ It was built with **`marketing-app-harness`**, a Claude skill included in this r
 
 ## The app
 
-**Try it:** download [`app.html`](app.html) and open it in a browser. There is nothing to install and no server. Click **Load sample data** to see 10 constructed reels.
+**▶ Live demo: [ybenb.github.io/reel-rating-log/app.html](https://ybenb.github.io/reel-rating-log/app.html)**
+
+Or download [`app.html`](app.html) and open it in a browser. There is nothing to install and no server. Click **Load sample data** to see 10 constructed reels.
 
 | What you enter | What you get |
 |---|---|
@@ -20,7 +22,7 @@ It was built with **`marketing-app-harness`**, a Claude skill included in this r
 | | **Traffic light** per reel and the **3 largest gaps** |
 | | A chart of both scores per reel |
 | | A **verdict** for the whole set |
-| | CSV export |
+| Edit (✎) or delete (with undo) any reel | CSV export, print view, works on phones |
 
 ### Traffic light
 
@@ -123,18 +125,26 @@ python3 marketing-app-harness/scripts/check_app.py app.html
 # PASS: no forbidden pattern found
 ```
 
-Test cases 1–10 in [`references/test-cases.md`](marketing-app-harness/references/test-cases.md) pass in headless Chrome. They cover sample results, invalid scores, full agreement, prompt injection, the 50-reel limit, HTML in titles, decimals, paste import and sorting.
+```bash
+sh tests/run.sh
+# RESULT: 23 checks passed
+```
+
+The runner loads [`tests/app-tests.js`](tests/app-tests.js) into a copy of the app in headless Chrome. It covers the cases in [`references/test-cases.md`](marketing-app-harness/references/test-cases.md): sample results, invalid scores, full agreement, prompt injection, the 50-reel limit, HTML in titles, decimals, paste import, sorting, editing and undo. Case 11 (CSV export) is checked by hand.
+
+Results and known limits: [`check-log.md`](check-log.md). Release decision: [`release-card.md`](release-card.md).
 
 ## Files
 
 | File | Stage |
 |---|---|
 | [`marketing-app-harness/`](marketing-app-harness/) | the skill |
-| [`plan.md`](plan.md) | 2 Plan, incl. change 1 |
+| [`plan.md`](plan.md) | 2 Plan, incl. changes 1 and 2 |
 | [`app.html`](app.html) | 3 Build |
 | [`progress.md`](progress.md) | progress notes |
-| `check-log.md` | 4 Check (next) |
-| `release-card.md` | 5 Release (next) |
+| [`tests/`](tests/) | 4 Check: automated test cases |
+| [`check-log.md`](check-log.md) | 4 Check: model, code and human check |
+| [`release-card.md`](release-card.md) | 5 Release (draft until confirmed in class) |
 
 ## License
 
