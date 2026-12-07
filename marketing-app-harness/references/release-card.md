@@ -1,12 +1,16 @@
-# Release card
+# Release card · <app name>
 
 | Field | Entry |
 |---|---|
-| App | |
+| App | <one sentence: what it does and for whom> |
 | Decision | Ship / Re-scope / Stop |
-| Users on Monday | |
-| Evidence | model check x/y · code check PASS/FAIL · human findings |
-| Known failure | |
-| Owner | |
-| Reversal condition | |
-| Review date | |
+| Users on Monday | <who, how many, for how long> |
+| Evidence | model check x of y · code check PASS/FAIL · human check: <finding> |
+| Known failure | <what the checks showed the app cannot do> |
+| Owner | <name or role> answers for results; <who> changes rules and reruns the checks |
+| Reversal condition | <the observable event that withdraws the app> |
+| Review date | <date> |
+
+## Why this option
+- Not <option A>: …
+- Not <option B>: …

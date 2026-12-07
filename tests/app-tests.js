@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), out=[];
 const T=(name,cond,info)=>out.push((cond?"PASS ":"FAIL ")+name+(info?" | "+info:""));
 const add=(t,a,h)=>{$("f-title").value=t;$("f-ai").value=a;$("f-human").value=h;$("form").requestSubmit();};
 const clear=()=>{$("clear-btn").click();$("clear-btn").click();};
-const rows=()=>$("rows").children.length;
+const rows=()=>$("rows").children.length; let importBox;
 localStorage.clear(); clear();
 $("sample-btn").click();
 T("C1 agreement",$("k-agree").textContent==="60 %" && $("k-agree-sub").textContent.startsWith("6 of 10"),$("k-agree").textContent);
@@ -42,5 +42,25 @@ document.querySelector('button[data-act=delete]').click();
 T("C13 delete",rows()===1 && $("rows").children[0].children[1].textContent==="Second");
 $("toast-undo").click();
 T("C13 undo restores at same place",rows()===2 && $("rows").children[0].children[1].textContent==="Edit me");
+
+// C14 review: flagged reels need a person before a score goes to the creator
+clear(); $("sample-btn").click();
+const row4=$("rows").children[3];
+T("C14 green row sends AI score",$("rows").children[0].querySelector(".final").textContent==="AI 7");
+T("C14 red row pending",row4.querySelector(".review-btn")!==null && /0 of 4 flagged/.test($("v-body").textContent),$("v-body").textContent);
+row4.querySelector(".review-btn").click();
+T("C14 mark reviewed",$("rows").children[3].querySelector(".reviewed-btn").textContent==="Human 4 ✓" && /1 of 4 flagged/.test($("v-body").textContent));
+document.querySelector('#rows tr:nth-child(4) button[data-act=edit]').click(); $("f-ai").value="8"; $("form").requestSubmit();
+T("C14 score change resets review",$("rows").children[3].querySelector(".review-btn")!==null);
+// C15 filter
+document.querySelector('#filter button[data-f=red]').click();
+T("C15 filter decide",rows()===3);
+document.querySelector('#filter button[data-f=all]').click();
+T("C15 filter all",rows()===10);
+// C16 import an exported CSV again
+clear();
+const csv='\ufefftitle,ai_score,human_score,difference,status,reviewed,score_to_creator,note\nRoundtrip A,9,4,5,Person decides,yes,4,"needs, care"\n\'=cmd,5,5,0,Agree,,5,';
+importBox=$("paste-in"); importBox.value=csv; $("paste-btn").click();
+T("C16 import exported CSV",rows()===2 && $("rows").children[0].querySelector(".reviewed-btn")!==null && $("rows").textContent.includes("needs, care") && $("rows").children[1].children[1].textContent==="=cmd",$("paste-report").textContent);
 setTimeout(()=>{T("C7 no script ran",window.__x===0);const p=document.createElement("pre");p.id="out";p.textContent=out.join("\n");document.body.append(p);},300);
 })();

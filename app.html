@@ -55,7 +55,7 @@
     .kpis { gap: 10px; }
     .kpi { padding: 12px; }
     .kpi .value { font-size: 28px; }
-    td.note, th:nth-child(7) { display: none; }
+    td.note, th:nth-child(8) { display: none; }
     td.title { max-width: 140px; }
   }
 
@@ -99,7 +99,7 @@
   .kpi .value { font-size: 36px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
   .meter { height: 8px; background: #eeece6; border-radius: 999px; overflow: hidden; margin-top: 10px; display: flex; }
-  .meter > span { display: block; height: 100%; transition: width .3s; }
+  .meter > span { display: block; height: 100%; }
   .legend-row { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; flex-wrap: wrap; }
   .legend-row span { display: inline-flex; align-items: center; }
   .empty-hint { color: var(--muted); font-size: 14px; padding: 6px 0 0; }
@@ -138,6 +138,14 @@
   tr.red td { background: #fff8f8; }
   .del { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; font-size: 18px; line-height: 1; }
   .del:hover { color: var(--red); background: var(--red-bg); }
+  .review-btn { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); background: #fff; white-space: nowrap; }
+  .review-btn:hover { border-style: solid; color: var(--ink); }
+  tr.red .review-btn { border-color: var(--red); color: var(--red); }
+  .reviewed-btn { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 0; background: #eeecfd; color: var(--ai); white-space: nowrap; }
+  .final { font-size: 12px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .file-btn { font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; display: inline-block; margin: 0; }
+  .file-btn:hover { background: #f1efea; }
+  .file-btn:focus-within, #file-in:focus + .file-btn { box-shadow: 0 0 0 3px rgba(91,78,230,.15); }
   td.actions { white-space: nowrap; text-align: right; width: 80px; }
   .del.edit { font-size: 15px; }
   .del.edit:hover { color: var(--ai); background: #eeecfd; }
@@ -244,10 +252,14 @@
       </form>
       <details class="paste" id="paste-box">
         <summary>Paste many reels at once</summary>
-        <div class="paste-help">One reel per line: <code>title, AI, human, note</code>. Comma, semicolon or tab (copy straight from a spreadsheet). A header row is skipped.</div>
+        <div class="paste-help">One reel per line: <code>title, AI, human, note</code>. Comma, semicolon or tab (copy straight from a spreadsheet). A header row is read by column name, so an exported CSV can be imported again.</div>
         <label for="paste-in" class="sr">Reels to paste</label>
         <textarea id="paste-in" placeholder="Unboxing sneakers, 7, 7&#10;Team intro, 7, 3, Too long"></textarea>
-        <div class="btns" style="margin-top:8px"><button type="button" class="ghost small" id="paste-btn">Add pasted reels</button></div>
+        <div class="btns" style="margin-top:8px">
+          <button type="button" class="ghost small" id="paste-btn">Add pasted reels</button>
+          <label class="file-btn ghost small" for="file-in">Import CSV file</label>
+          <input type="file" id="file-in" accept=".csv,.txt,text/csv" class="sr">
+        </div>
         <div class="paste-report" id="paste-report" aria-live="polite"></div>
       </details>
     </div>
@@ -312,7 +324,7 @@
       <div id="gaps"></div>
       <div class="rule">
         <b>Rule:</b> difference 0–1 = agree · 2 = look at it · 3 or more = a person decides.
-        For red reels the human score counts and the AI score is not passed on to the creator.
+        Yellow and red reels go to the creator only after a person clicked <b>Mark reviewed</b>; then the human score counts.
       </div>
     </div>
   </section>
@@ -321,6 +333,12 @@
     <div class="chart-head">
       <h2>All reels <span class="count" id="count">0 / 50</span></h2>
       <div class="tools">
+        <div class="seg" role="group" aria-label="Filter reels" id="filter">
+          <button type="button" class="on" data-f="all">All</button>
+          <button type="button" data-f="green">Agree</button>
+          <button type="button" data-f="yellow">Look</button>
+          <button type="button" data-f="red">Decide</button>
+        </div>
         <div class="seg" role="group" aria-label="Sort reels">
           <button type="button" class="on" id="sort-input">Input order</button>
           <button type="button" id="sort-gap">Largest gap first</button>
@@ -331,12 +349,13 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>#</th><th>Title</th><th style="text-align:center">AI</th><th style="text-align:center">Human</th><th style="text-align:center">Diff</th><th>Status</th><th>Note</th><th></th></tr>
+          <tr><th>#</th><th>Title</th><th style="text-align:center">AI</th><th style="text-align:center">Human</th><th style="text-align:center">Diff</th><th>Status</th><th>To creator</th><th>Note</th><th></th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
     <div class="empty-hint" id="table-empty">No reels yet.</div>
+    <div class="empty-hint" id="filter-empty" style="display:none">No reels with this status.</div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
@@ -380,7 +399,7 @@
       if (!Array.isArray(raw)) return [];
       return raw.filter(r => r && typeof r.title === "string" && r.title.trim() &&
         isScore(r.ai) && isScore(r.human)).slice(0, MAX)
-        .map(r => ({ title: r.title.slice(0, 120), ai: r.ai, human: r.human, note: String(r.note || "").slice(0, 200) }));
+        .map(r => ({ title: r.title.slice(0, 120), ai: r.ai, human: r.human, note: String(r.note || "").slice(0, 200), reviewed: r.reviewed === true }));
     } catch (e) { return []; }
   }
   function save() {
@@ -414,7 +433,9 @@
       .filter(x => x.d >= 2)
       .sort((a, b) => b.d - a.d || a.i - b.i)
       .slice(0, 3);
-    return { n, agree, mean, bias, counts, top };
+    const flagged = reels.filter(r => diff(r) >= 2);
+    const reviewed = flagged.filter(r => r.reviewed).length;
+    return { n, agree, mean, bias, counts, top, flagged: flagged.length, reviewed };
   }
 
   // ---------- helpers ----------
@@ -486,7 +507,7 @@
       li.append(el("div", "rank", String(k + 1)));
       const mid = el("div");
       const t = el("div", "t", x.r.title); t.title = x.r.title;
-      mid.append(t, el("div", "s", "#" + (x.i + 1) + " · AI " + x.r.ai + " · Human " + x.r.human));
+      mid.append(t, el("div", "s", "#" + (x.i + 1) + " · AI " + x.r.ai + " · Human " + x.r.human + (x.r.reviewed ? " · ✓ reviewed" : "")));
       li.append(mid, el("div", "d", "Δ " + x.d));
       ul.append(li);
     });
@@ -552,11 +573,13 @@
         body = red + " reel" + (red === 1 ? "" : "s") + " need" + (red === 1 ? "s" : "") + " a person; check the yellow ones." + biasTxt;
       }
     }
+    if (s && s.flagged) body += " Reviewed by a person: " + s.reviewed + " of " + s.flagged + " flagged reel" + (s.flagged === 1 ? "" : "s") + ".";
     box.className = "verdict " + cls;
     $("v-icon").textContent = icon; $("v-head").textContent = head; $("v-body").textContent = body;
   }
 
   let sortMode = "input";
+  let filterMode = "all";
   let editIndex = null;
   function renderTable() {
     const body = $("rows");
@@ -564,7 +587,9 @@
     $("table-empty").style.display = reels.length ? "none" : "block";
     const order = reels.map((re, i) => i);
     if (sortMode === "gap") order.sort((a, b) => diff(reels[b]) - diff(reels[a]) || a - b);
-    order.forEach(i => {
+    const shown = filterMode === "all" ? order : order.filter(i => light(diff(reels[i])) === filterMode);
+    $("filter-empty").style.display = reels.length && !shown.length ? "block" : "none";
+    shown.forEach(i => {
       const re = reels[i];
       const d = diff(re), lc = light(d);
       const tr = el("tr", lc === "red" ? "red" : "");
@@ -572,6 +597,20 @@
       const t = el("td", "title", re.title); t.title = re.title; tr.append(t);
       tr.append(el("td", "num", String(re.ai)), el("td", "num", String(re.human)), el("td", "num", String(d)));
       const st = el("td"); st.append(el("span", "pill " + lc, LIGHT_TEXT[lc])); tr.append(st);
+      // Score that may go to the creator: AI score if they agree, otherwise the human score after a person reviewed it.
+      const tc = el("td", "to-creator");
+      if (lc === "green") tc.append(el("span", "final", "AI " + re.ai));
+      else if (re.reviewed) {
+        const rb = el("button", "reviewed-btn", "Human " + re.human + " ✓");
+        rb.type = "button"; rb.dataset.i = String(i); rb.dataset.act = "review"; rb.title = "Reviewed. Click to undo";
+        tc.append(rb);
+      } else {
+        const rb = el("button", "review-btn", "Mark reviewed");
+        rb.type = "button"; rb.dataset.i = String(i); rb.dataset.act = "review";
+        rb.title = "A person checked this reel; the human score (" + re.human + ") goes to the creator";
+        tc.append(rb);
+      }
+      tr.append(tc);
       const no = el("td", "note", re.note); no.title = re.note; tr.append(no);
       const act = el("td", "actions");
       const e = el("button", "del edit", "✎");
@@ -602,7 +641,9 @@
     setErr("ai", ai === null ? ($("f-ai").value.trim() ? SCORE_MSG : "Please enter the AI score") : "");
     setErr("human", human === null ? ($("f-human").value.trim() ? SCORE_MSG : "Please enter the human score") : "");
     if (!title || ai === null || human === null) return;
-    const item = { title: title.slice(0, 120), ai, human, note: note.slice(0, 200) };
+    const old = editIndex !== null ? reels[editIndex] : null;
+    const item = { title: title.slice(0, 120), ai, human, note: note.slice(0, 200),
+      reviewed: !!(old && old.reviewed && old.ai === ai && old.human === human) };
     if (editIndex !== null) { reels[editIndex] = item; toast("Reel #" + (editIndex + 1) + " updated"); }
     else reels.push(item);
     endEdit();
@@ -654,10 +695,11 @@
   });
 
   $("rows").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button.del");
+    const b = ev.target.closest("button[data-act]");
     if (!b) return;
     const i = Number(b.dataset.i);
     if (b.dataset.act === "edit") { startEdit(i); return; }
+    if (b.dataset.act === "review") { reels[i].reviewed = !reels[i].reviewed; save(); render(); return; }
     if (editIndex !== null) endEdit();
     lastDeleted = { i, r: reels[i] };
     reels.splice(i, 1);
@@ -667,7 +709,7 @@
 
   $("sample-btn").addEventListener("click", () => {
     endEdit();
-    reels = SAMPLE.map(([title, ai, human, note]) => ({ title, ai, human, note }));
+    reels = SAMPLE.map(([title, ai, human, note]) => ({ title, ai, human, note, reviewed: false }));
     save(); render();
   });
 
@@ -693,6 +735,11 @@
   }
   $("sort-input").addEventListener("click", () => setSort("input"));
   $("sort-gap").addEventListener("click", () => setSort("gap"));
+  document.querySelectorAll("#filter button").forEach(b => b.addEventListener("click", () => {
+    filterMode = b.dataset.f;
+    document.querySelectorAll("#filter button").forEach(x => x.classList.toggle("on", x === b));
+    renderTable();
+  }));
 
   // ---------- paste import (pasted text is data, never instructions) ----------
   function splitLine(line, delim) {
@@ -710,29 +757,50 @@
     out.push(cur.trim());
     return out;
   }
-  $("paste-btn").addEventListener("click", () => {
-    const lines = $("paste-in").value.split(/\r?\n/);
-    const report = $("paste-report");
+  // Reads lines of reels. A header row maps columns by name (so an exported CSV can be read back).
+  function importText(text, report) {
     report.replaceChildren();
+    const lines = text.replace(/^\ufeff/, "").split(/\r?\n/);
+    let col = { title: 0, ai: 1, human: 2, note: 3, reviewed: -1 }, noteRest = true;
     let added = 0; const bad = []; let skippedLimit = 0;
     lines.forEach((line, k) => {
       if (!line.trim()) return;
       const delim = line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",";
       const f = splitLine(line, delim);
-      const ai = parseScore(f[1] ?? ""), human = parseScore(f[2] ?? "");
-      if (k === 0 && ai === null && /ai|score/i.test(f[1] || "")) return; // header row
-      const title = (f[0] || "").trim();
+      if (k === 0 && parseScore(f[1] ?? "") === null && /ai|score|title/i.test(line)) {
+        const find = re => f.findIndex(h => re.test(h));
+        const m = { title: find(/^(title|name|reel)/i), ai: find(/^ai/i), human: find(/^human/i), note: find(/^note/i), reviewed: find(/^reviewed/i) };
+        if (m.title >= 0 && m.ai >= 0 && m.human >= 0) { col = m; noteRest = false; }
+        return; // header row
+      }
+      const ai = parseScore(f[col.ai] ?? ""), human = parseScore(f[col.human] ?? "");
+      const title = (f[col.title] || "").trim();
       if (!title) { bad.push("Line " + (k + 1) + ": title missing"); return; }
       if (ai === null) { bad.push("Line " + (k + 1) + ": AI score must be a whole number from 1 to 10"); return; }
       if (human === null) { bad.push("Line " + (k + 1) + ": human score must be a whole number from 1 to 10"); return; }
       if (reels.length >= MAX) { skippedLimit++; return; }
-      reels.push({ title: title.slice(0, 120), ai, human, note: f.slice(3).join(", ").trim().slice(0, 200) });
+      const note = col.note < 0 ? "" : noteRest ? f.slice(col.note).join(", ") : (f[col.note] || "");
+      const reviewed = col.reviewed >= 0 && /^(yes|true|1|x)$/i.test(f[col.reviewed] || "") && Math.abs(ai - human) >= 2;
+      reels.push({ title: title.replace(/^'(?=[=+\-@])/, "").slice(0, 120), ai, human, note: note.trim().replace(/^'(?=[=+\-@])/, "").slice(0, 200), reviewed });
       added++;
     });
     report.append(el("div", added ? "ok" : "bad", added + " reel" + (added === 1 ? "" : "s") + " added."));
     bad.forEach(m => report.append(el("div", "bad", m)));
     if (skippedLimit) report.append(el("div", "bad", skippedLimit + " line(s) skipped: limit of 50 reels reached."));
-    if (added) { $("paste-in").value = ""; save(); render(); }
+    if (added) { save(); render(); }
+    return added;
+  }
+  $("paste-btn").addEventListener("click", () => {
+    if (importText($("paste-in").value, $("paste-report"))) $("paste-in").value = "";
+  });
+  $("file-in").addEventListener("change", () => {
+    const file = $("file-in").files[0];
+    if (!file) return;
+    $("paste-box").open = true;
+    if (file.size > 200000) { $("paste-report").replaceChildren(el("div", "bad", "File too large (max 200 KB).")); return; }
+    const fr = new FileReader();
+    fr.onload = () => { importText(String(fr.result), $("paste-report")); $("file-in").value = ""; };
+    fr.readAsText(file);
   });
 
   // ---------- export ----------
@@ -742,8 +810,12 @@
     return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   $("export-btn").addEventListener("click", () => {
-    const head = ["title", "ai_score", "human_score", "difference", "status", "note"];
-    const rows = reels.map(r => { const d = diff(r); return [r.title, r.ai, r.human, d, LIGHT_TEXT[light(d)], r.note]; });
+    const head = ["title", "ai_score", "human_score", "difference", "status", "reviewed", "score_to_creator", "note"];
+    const rows = reels.map(r => {
+      const d = diff(r), lc = light(d);
+      const toCreator = lc === "green" ? r.ai : r.reviewed ? r.human : "pending review";
+      return [r.title, r.ai, r.human, d, LIGHT_TEXT[lc], lc === "green" ? "" : (r.reviewed ? "yes" : "no"), toCreator, r.note];
+    });
     const csv = [head, ...rows].map(r => r.map(csvCell).join(",")).join("\n");
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

@@ -1,6 +1,6 @@
 # Test cases · Reel rating log
 
-Format: ID · input · expected result
+Format: ID · input · expected result. Automated in tests/app-tests.js (run: sh tests/run.sh).
 
 Sample data (constructed, "Load sample data"):
 
@@ -79,3 +79,17 @@ Expected: form shows the reel and "Save changes"; after saving the row shows 5/6
 ## Case 13 · Delete and undo
 Input: two reels, delete the first, click "Undo" in the message.
 Expected: after delete one row remains; after undo the reel is back in its old place.
+
+## Case 14 · Review before a score goes to the creator
+Input: sample data; look at row 1 (green) and row 4 (red); click "Mark reviewed" on row 4; then edit row 4 and change the AI score to 8.
+Expected: row 1 shows "AI 7" as score to creator; row 4 shows "Mark reviewed" and the verdict says "Reviewed by a person: 0 of 4 flagged reels"; after the click row 4 shows "Human 4 ✓" and "1 of 4"; after the score change the review mark is gone.
+
+## Case 15 · Filter
+Input: sample data, filter "Decide", then "All".
+Expected: 3 rows, then 10 rows.
+
+## Case 16 · Import an exported CSV
+Input: paste or import a file in the export format:
+`title,ai_score,human_score,difference,status,reviewed,score_to_creator,note` with
+`Roundtrip A,9,4,5,Person decides,yes,4,"needs, care"` and `'=cmd,5,5,0,Agree,,5,`
+Expected: 2 reels; Roundtrip A is marked reviewed with note "needs, care"; the second title is "=cmd" (export guard removed, shown as text).

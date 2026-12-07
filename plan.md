@@ -38,3 +38,10 @@ Four states: verdict empty / normal / – / "too few reels"; paste empty / ok / 
 - Delete shows a message with "Undo" (6 s).
 - Phone layout (≤ 560 px), print view without form and buttons.
 - Tests saved in tests/ (run with `sh tests/run.sh`).
+
+## Change 3 (2026-12-07, requested by the group)
+- "To creator" column: green → AI score; yellow/red → "Mark reviewed", then human score. Score change removes the mark. Verdict shows "Reviewed by a person: x of y".
+  Four states: no flagged reels · pending · reviewed · score changed after review.
+- Filter All / Agree / Look / Decide (empty filter → "No reels with this status").
+- Import CSV file; header read by column name, so exports can be imported again (max 200 KB).
+- Brief moved to brief.md, test cases to test-cases.md (the skill is now generic).

@@ -1,10 +1,10 @@
 # Check log · Reel rating log
 
-Date: 2026-12-07 · App version: app.html (commit after change 2) · Stage 4 of marketing-app-harness
+Date: 2026-12-07 · App version: app.html after change 3 · Stage 4 of marketing-app-harness
 
 ## a) Model check · test cases
 
-Run: `sh tests/run.sh` (headless Chrome, cases from references/test-cases.md)
+Run: `sh tests/run.sh` (headless Chrome, cases from test-cases.md)
 
 | Case | Expected | Observed | Result |
 |---|---|---|---|
@@ -21,6 +21,9 @@ Run: `sh tests/run.sh` (headless Chrome, cases from references/test-cases.md)
 | 11 Export CSV | file with header + 10 rows | not automated (download); check by hand | OPEN |
 | 12 Edit | form filled, saves 5/6 | as expected | PASS |
 | 13 Delete + undo | row back in old place | as expected | PASS |
+| 14 Review | green → "AI 7"; red → "Mark reviewed", 0 → 1 of 4; score change resets | as expected | PASS |
+| 15 Filter | Decide 3 rows, All 10 | as expected | PASS |
+| 16 Import exported CSV | 2 reels, review + note kept, "=cmd" as text | as expected | PASS |
 
 Raw output:
 ```
@@ -46,8 +49,15 @@ PASS C12 edit loads form
 PASS C12 edit saves
 PASS C13 delete
 PASS C13 undo restores at same place
+PASS C14 green row sends AI score
+PASS C14 red row pending | 3 of 10 reels (30 %) need a person to decide. The AI tends to score higher. Reviewed by a person: 0 of 4 flagged reels.
+PASS C14 mark reviewed
+PASS C14 score change resets review
+PASS C15 filter decide
+PASS C15 filter all
+PASS C16 import exported CSV | 2 reels added.
 PASS C7 no script ran
-RESULT: 23 checks passed
+RESULT: 30 checks passed
 ```
 
 ## b) Code check
@@ -55,6 +65,7 @@ RESULT: 23 checks passed
 `python3 marketing-app-harness/scripts/check_app.py app.html`
 ```
 PASS: no forbidden pattern found
+  INFO data is kept in localStorage (this browser only)
 ```
 
 ## c) Human check
@@ -69,5 +80,6 @@ A case nobody wrote down, tried by hand by the tester.
 
 - The app compares two scores. It cannot tell whether both are wrong in the same way.
 - The thresholds (1 / 2 / 3 points, 80 % / 20 % for the verdict) are set by the team, not validated with creators.
-- Data lives in one browser. Two people do not see each other's entries; export CSV to share.
+- Data lives in one browser. Two people do not see each other's entries; share by exporting and importing a CSV.
+- "Mark reviewed" records that a person looked, not who; the reviewer is not stored.
 - Chart labels get small with more than 25 reels or on phones; the table stays readable.
