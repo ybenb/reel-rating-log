@@ -20,7 +20,7 @@ Sample data (constructed, "Load sample data"):
 ## Case 1 · Sample data
 Input: Load sample data.
 Expected: agreement 6 of 10 (60 %); mean abs. difference 1.6; bias +0.8 →
-"AI scores higher"; verdict red "Do not pass AI scores on without review"; green 6, yellow 1, red 3; top 3 gaps: #4 (5), #10 (4), #7 (3).
+"AI scores higher"; verdict red "Do not pass AI scores on without review"; green 6, yellow 1, red 3; review queue (largest gap first): #4 (5), #10 (4), #7 (3), #2 (2).
 
 ## Case 2 · Score out of range
 Input: title "Test", AI 11, human 5.

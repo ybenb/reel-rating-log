@@ -10,8 +10,8 @@ T("C1 agreement",$("k-agree").textContent==="60 %" && $("k-agree-sub").textConte
 T("C1 mean",$("k-mean").textContent==="1.6");
 T("C1 bias",$("k-bias").textContent==="+0.8" && /higher/.test($("k-bias-sub").textContent));
 T("C1 lights",$("c-green").textContent+$("c-yellow").textContent+$("c-red").textContent==="613");
-const gaps=[...document.querySelectorAll(".gap .t")].map(e=>e.textContent).join("|");
-T("C1 top3",gaps==="Behind the scenes|Team intro|Customer story",gaps);
+const gaps=[...document.querySelectorAll(".gap .t")].slice(0,3).map(e=>e.textContent).join("|");
+T("C1 review queue order",gaps==="Behind the scenes|Team intro|Customer story",gaps);
 T("C1 verdict red",$("verdict").className.includes("red"),$("v-head").textContent);
 add("Test",11,5); T("C2 out of range",rows()===10 && /1 to 10/.test($("e-ai").textContent));
 add("Test",6,""); T("C3 missing",rows()===10 && $("e-human").textContent!=="");

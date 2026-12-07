@@ -5,7 +5,14 @@ This small web app puts the AI score and a human score side by side, shows where
 
 It was built with **`marketing-app-harness`**, a Claude skill included in this repo. The skill makes Claude work in five stages (**brief → plan → build → check → release**) instead of building an app straight from one prompt. You can use it for your own small marketing apps.
 
-![Reel rating log with sample data: 60 % agreement, AI scores 0.8 points higher, three reels need a person](docs/screenshot.png)
+![Reel rating log with sample data: the verdict "Do not pass AI scores on without review", key figures, a dumbbell chart of AI vs human scores and the review queue](docs/screenshot.png)
+
+<table><tr>
+<td width="34%"><img src="docs/screenshot-phone.png" alt="The app on a phone: verdict, figures, chart and review queue stacked"></td>
+<td width="66%"><img src="docs/screenshot-dark.png" alt="The app in dark mode"></td>
+</tr><tr>
+<td align="center">Phone</td><td align="center">Dark mode (follows the system setting)</td>
+</tr></table>
 
 ---
 
@@ -19,10 +26,10 @@ Or download [`app.html`](app.html) and open it in a browser. There is nothing to
 |---|---|
 | Per reel: title, AI score (1–10), human score (1–10), optional note | **Agreement**: share of reels within 1 point |
 | One by one, pasted from a spreadsheet, or as a CSV file | **Mean difference** and **AI bias** (does the AI score higher or lower?) |
-| Edit (✎) or delete (with undo) any reel | **Traffic light** per reel and the **3 largest gaps** |
+| Edit (✎) or delete (with undo) any reel | **Traffic light** per reel and a **review queue**, largest gaps first |
 | **Mark reviewed** for every flagged reel | **Score to creator**: which score may be shown, and only after review |
-| | A chart of both scores per reel, a **verdict** for the whole set |
-| | Filter by status, sort by gap, CSV export and re-import, print view, works on phones |
+| | A **verdict** as the headline and a dumbbell chart of both scores per reel |
+| | Filter by status, sort by gap, CSV export and re-import, print view, phone layout, dark mode |
 
 ### Traffic light
 

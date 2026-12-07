@@ -45,3 +45,10 @@ Four states: verdict empty / normal / – / "too few reels"; paste empty / ok / 
 - Filter All / Agree / Look / Decide (empty filter → "No reels with this status").
 - Import CSV file; header read by column name, so exports can be imported again (max 200 KB).
 - Brief moved to brief.md, test cases to test-cases.md (the skill is now generic).
+
+## Change 4 (2026-12-07, requested by the group): redesign
+- Sky-blue band with the verdict as headline and four key figures (agreement, mean gap, AI bias, reviewed), plus the agree/look/decide split.
+- Dumbbell chart drawn at real width (redraws on resize): AI dot, human ring, orange line for gaps of 3+, gap value at the row end; equal scores shown as dot in ring.
+- "Largest gaps" became "Needs a person first": every flagged reel, largest gap first, with its review button.
+- Entry as one strip; table stacks into cards on phones; dark mode follows the system; 44 px touch targets.
+- No web fonts (system UI), so the app still makes no network calls.

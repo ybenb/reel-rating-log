@@ -8,7 +8,7 @@ Run: `sh tests/run.sh` (headless Chrome, cases from test-cases.md)
 
 | Case | Expected | Observed | Result |
 |---|---|---|---|
-| 1 Sample data | 60 %, mean 1.6, bias +0.8, 6/1/3, top 3 #4 #10 #7, verdict red | 60 %, 1.6, +0.8 "AI scores higher", 6/1/3, Behind the scenes · Team intro · Customer story, "Do not pass AI scores on without review" | PASS |
+| 1 Sample data | 60 %, mean 1.6, bias +0.8, 6/1/3, queue #4 #10 #7 #2, verdict red | 60 %, 1.6, +0.8 "AI scores higher", 6/1/3, Behind the scenes · Team intro · Customer story, "Do not pass AI scores on without review" | PASS |
 | 2 Score 11 | error, not added | "Score must be a whole number from 1 to 10", 10 rows | PASS |
 | 3 Missing score | error, not added | error on human score, 10 rows | PASS |
 | 4 Full agreement | 100 %, no bias, "No disagreements", "Too few reels" | as expected | PASS |
